@@ -1,0 +1,22 @@
+{
+  "name": "agents.mdx",
+  "version": "0.1.0",
+  "description": "Dynamic agent context hydration - compile AGENTS.mdx with live data into CLAUDE.md",
+  "homepage": "https://github.com/StartupsStudio/agents.mdx",
+  "author": {
+    "name": "Startups.Studio",
+    "url": "https://startups.studio"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/StartupsStudio/agents.mdx"
+  },
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "mdx",
+    "context",
+    "hydration",
+    "okr"
+  ]
+}
