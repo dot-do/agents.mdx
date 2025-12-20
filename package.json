@@ -20,10 +20,15 @@
     "./plugin": {
       "types": "./dist/plugin/index.d.ts",
       "import": "./dist/plugin/index.js"
+    },
+    "./docs": {
+      "types": "./dist/docs.d.ts",
+      "import": "./dist/docs.js"
     }
   },
   "files": [
     "dist",
+    "docs",
     ".claude-plugin"
   ],
   "scripts": {

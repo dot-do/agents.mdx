@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     index: 'src/index.ts',
     cli: 'src/cli.ts',
+    docs: 'src/docs.ts',
     'components/index': 'src/components/index.ts',
     'plugin/index': 'src/plugin/index.ts',
   },
