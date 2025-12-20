@@ -1,0 +1,333 @@
+---
+title: API Reference
+description: Programmatic API for agents.mdx
+---
+
+# API Reference
+
+Use agents.mdx programmatically in your Node.js applications.
+
+## Installation
+
+```bash
+npm install agents.mdx
+```
+
+## Core Functions
+
+### `compile()`
+
+Compile an AGENTS.mdx file to CLAUDE.md.
+
+```typescript
+import { compile } from 'agents.mdx'
+
+const result = await compile('AGENTS.mdx', {
+  output: 'CLAUDE.md',
+  data: {
+    project: { name: 'Acme' }
+  }
+})
+
+console.log(result.content)      // Compiled markdown
+console.log(result.output)       // Output file path
+console.log(result.components)   // ['Issues.Ready', 'GitLog']
+console.log(result.timestamp)    // Compilation time
+```
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|:----------|:-----|:------------|
+| `inputPath` | string | Path to AGENTS.mdx file |
+| `options` | CompileOptions | Compilation options |
+
+**Options:**
+
+```typescript
+interface CompileOptions {
+  output?: string           // Output file path
+  data?: Record<string, unknown>  // Data to inject
+  configPath?: string       // Config file path
+  watch?: boolean           // Watch for changes
+}
+```
+
+**Returns:**
+
+```typescript
+interface HydrationResult {
+  content: string           // Compiled markdown
+  source: string            // Source file path
+  output: string            // Output file path
+  timestamp: Date           // Compilation timestamp
+  components: string[]      // Components that were hydrated
+}
+```
+
+---
+
+### `compileString()`
+
+Compile MDX content from a string.
+
+```typescript
+import { compileString } from 'agents.mdx'
+
+const mdx = `
+# Context
+
+<Issues.Ready limit={5} />
+`
+
+const result = await compileString(mdx, {
+  data: { project: { name: 'Acme' } }
+})
+
+console.log(result.content)
+```
+
+---
+
+### `configure()`
+
+Configure global settings.
+
+```typescript
+import { configure } from 'agents.mdx'
+
+configure({
+  provider: 'github',
+  github: {
+    owner: 'your-org',
+    repo: 'your-repo',
+    token: process.env.GITHUB_TOKEN
+  }
+})
+```
+
+---
+
+### `getConfig()`
+
+Get current configuration.
+
+```typescript
+import { getConfig } from 'agents.mdx'
+
+const config = getConfig()
+console.log(config.provider)
+```
+
+---
+
+## Component Registration
+
+### `registerComponent()`
+
+Register a custom component.
+
+```typescript
+import { registerComponent } from 'agents.mdx'
+
+registerComponent('MyComponent', async (props) => {
+  return `**Custom output:** ${props.value}`
+}, 'Description of component')
+```
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|:----------|:-----|:------------|
+| `name` | string | Component name (PascalCase) |
+| `render` | ComponentRenderer | Render function |
+| `description` | string | Optional description |
+
+**Render Function:**
+
+```typescript
+type ComponentRenderer = (props: ComponentProps) => Promise<string> | string
+
+interface ComponentProps {
+  [key: string]: unknown
+}
+```
+
+---
+
+### `getComponent()`
+
+Get a registered component.
+
+```typescript
+import { getComponent } from 'agents.mdx'
+
+const component = getComponent('Issues')
+if (component) {
+  const output = await component.render({ status: 'open' })
+}
+```
+
+---
+
+### `listComponents()`
+
+List all registered components.
+
+```typescript
+import { listComponents } from 'agents.mdx'
+
+const components = listComponents()
+for (const c of components) {
+  console.log(`${c.name}: ${c.description}`)
+}
+```
+
+---
+
+## Provider Registration
+
+### `registerProvider()`
+
+Register a custom provider.
+
+```typescript
+import { registerProvider } from 'agents.mdx'
+
+registerProvider({
+  name: 'linear',
+
+  async getIssue(id) {
+    // Fetch issue from Linear
+  },
+
+  async listIssues(filter) {
+    // List issues
+  },
+
+  async getReadyIssues(filter) {
+    // Get ready issues
+  },
+
+  async getBlockedIssues() {
+    // Get blocked issues
+  },
+
+  async getEpic(id) {
+    // Get epic/project
+  },
+
+  async listEpics(filter) {
+    // List epics
+  },
+
+  async getStats() {
+    // Get statistics
+  }
+})
+```
+
+**Provider Interface:**
+
+```typescript
+interface Provider {
+  name: string
+
+  getIssue(id: string): Promise<Issue>
+  listIssues(filter: IssueFilter): Promise<Issue[]>
+  getReadyIssues(filter: ReadyFilter): Promise<Issue[]>
+  getBlockedIssues(): Promise<Issue[]>
+
+  getEpic(id: string): Promise<Epic>
+  listEpics(filter: EpicFilter): Promise<Epic[]>
+
+  getStats(): Promise<Stats>
+}
+```
+
+---
+
+## Types
+
+### Issue
+
+```typescript
+interface Issue {
+  id: string
+  title: string
+  description?: string
+  status: 'open' | 'in_progress' | 'closed'
+  type: 'task' | 'bug' | 'feature' | 'epic'
+  priority: 0 | 1 | 2 | 3 | 4
+  assignee?: string
+  labels?: string[]
+  created: Date
+  updated: Date
+  closed?: Date
+  dependsOn: string[]
+  blocks: string[]
+  parent?: string
+  children?: string[]
+}
+```
+
+### Epic
+
+```typescript
+interface Epic extends Issue {
+  type: 'epic'
+  children: string[]
+}
+```
+
+### Stats
+
+```typescript
+interface Stats {
+  total: number
+  open: number
+  inProgress: number
+  closed: number
+  ready: number
+  blocked: number
+  byPriority: Record<string, number>
+  byType: Record<string, number>
+}
+```
+
+---
+
+## Plugin API
+
+### `hydrate()`
+
+Hydrate for Claude Code plugin (exported from `agents.mdx/plugin`).
+
+```typescript
+import { hydrate } from 'agents.mdx/plugin'
+
+const context = await hydrate()
+// Returns hydrated content for session injection
+```
+
+---
+
+## Error Handling
+
+```typescript
+import { compile, AgentsMdxError } from 'agents.mdx'
+
+try {
+  const result = await compile('AGENTS.mdx')
+} catch (error) {
+  if (error instanceof AgentsMdxError) {
+    console.error(`Compilation failed: ${error.message}`)
+    console.error(`Component: ${error.component}`)
+  }
+}
+```
+
+## Next Steps
+
+- [CLI Reference](/docs/cli) - Command line usage
+- [Custom Components](/docs/custom-components) - Build your own

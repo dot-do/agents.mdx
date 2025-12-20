@@ -1,0 +1,191 @@
+---
+title: Output Formats
+description: Compile to AGENTS.md, CLAUDE.md, or Cursor rules
+---
+
+# Output Formats
+
+agents.mdx compiles to multiple output formats for different AI coding assistants.
+
+## Supported Formats
+
+| Format | File | Tool | Status |
+|:-------|:-----|:-----|:-------|
+| AGENTS.md | `AGENTS.md` | Universal | Industry standard |
+| CLAUDE.md | `CLAUDE.md` | Claude Code | Anthropic-specific |
+| Cursor Rules | `.cursorrules` | Cursor | Legacy format |
+| Cursor MDC | `.cursor/rules/*.mdc` | Cursor | Current format |
+
+## AGENTS.md (Recommended)
+
+[AGENTS.md](https://agents.md) is the emerging industry standard, supported by 25+ AI coding tools including:
+
+- GitHub Copilot
+- Google Jules
+- OpenAI Codex
+- Cursor
+- Claude Code (via fallback)
+- And many more
+
+```bash
+npx agents-mdx compile --format agents
+```
+
+Output: `AGENTS.md` in project root.
+
+## CLAUDE.md
+
+Claude Code's native format. Automatically loaded at session start.
+
+```bash
+npx agents-mdx compile --format claude
+```
+
+Output: `CLAUDE.md` or `.claude/CLAUDE.md`
+
+### Claude-Specific Features
+
+CLAUDE.md supports Claude Code-specific instructions:
+
+```mdx
+---
+format: claude
+---
+
+# Project Context
+
+<Issues.Ready />
+
+## Claude-Specific Instructions
+
+- Use the Bash tool for git operations
+- Prefer Edit over Write for existing files
+- Run tests after making changes
+```
+
+## Cursor Rules
+
+### Legacy Format (.cursorrules)
+
+Single file in project root:
+
+```bash
+npx agents-mdx compile --format cursorrules
+```
+
+Output: `.cursorrules`
+
+### MDC Format (.cursor/rules/*.mdc)
+
+Modern multi-file format with metadata:
+
+```bash
+npx agents-mdx compile --format cursor-mdc
+```
+
+Output: `.cursor/rules/agents.mdc`
+
+### MDC Frontmatter
+
+The MDC format supports frontmatter for rule configuration:
+
+```mdx
+---
+description: Project context from agents.mdx
+globs: ["**/*.ts", "**/*.tsx"]
+alwaysApply: true
+---
+
+# Context
+
+<Issues.Ready />
+```
+
+## Multi-Format Output
+
+Compile to multiple formats simultaneously:
+
+```bash
+npx agents-mdx compile --format agents,claude,cursor-mdc
+```
+
+Or configure in `.claude/agents.json`:
+
+```json
+{
+  "agents": ["./AGENTS.mdx"],
+  "formats": {
+    "agents": "./AGENTS.md",
+    "claude": "./.claude/CLAUDE.md",
+    "cursor": "./.cursor/rules/context.mdc"
+  }
+}
+```
+
+## Format Detection
+
+By default, agents.mdx auto-detects the appropriate format:
+
+1. If Claude Code detected → `CLAUDE.md`
+2. If `.cursor/` exists → `.cursor/rules/*.mdc`
+3. Otherwise → `AGENTS.md`
+
+Override with `--format` flag or config.
+
+## Format Differences
+
+### AGENTS.md vs CLAUDE.md
+
+Both are Markdown, but:
+
+- **AGENTS.md**: Universal, tool-agnostic
+- **CLAUDE.md**: Can include Claude-specific instructions (tool preferences, hooks)
+
+### Cursor MDC Features
+
+MDC (Markdown Components) adds:
+
+- **Frontmatter**: `description`, `globs`, `alwaysApply`
+- **Rule Types**: `always`, `auto`, `manual`
+- **Glob Patterns**: Only apply to matching files
+
+## Monorepo Support
+
+Place format-specific files at different levels:
+
+```
+monorepo/
+├── AGENTS.md              # Root context
+├── packages/
+│   ├── api/
+│   │   └── AGENTS.md      # API-specific
+│   └── web/
+│       └── AGENTS.md      # Web-specific
+└── .cursor/
+    └── rules/
+        ├── global.mdc     # Always active
+        └── typescript.mdc # Only for .ts files
+```
+
+Nearest file takes precedence.
+
+## Migration
+
+### From .cursorrules to AGENTS.md
+
+```bash
+npx agents-mdx migrate --from cursorrules --to agents
+```
+
+### From CLAUDE.md to AGENTS.md
+
+```bash
+npx agents-mdx migrate --from claude --to agents
+```
+
+The migrator preserves content while adjusting format-specific syntax.
+
+## Next Steps
+
+- [Configuration](/docs/configuration) - Format configuration
+- [Claude Code Plugin](/docs/claude-code-plugin) - Auto-hydration

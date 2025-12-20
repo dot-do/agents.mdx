@@ -1,0 +1,198 @@
+---
+title: OKR Components
+description: Components for rendering objectives and key results
+---
+
+# OKR Components
+
+Components for rendering Objectives and Key Results (OKRs).
+
+## `<OKRs />`
+
+Render objectives with key results and progress.
+
+```mdx
+<OKRs department="engineering" />
+```
+
+**Output:**
+
+```markdown
+### Objectives & Key Results
+
+#### Improve platform reliability
+*Engineering*
+
+- Reduce P0 incidents by 50%
+  [████████████░░░░░░░░] 12/24 incidents (50%)
+- Achieve 99.9% uptime
+  [██████████████████░░] 99.85%/99.9% (89%)
+- Reduce mean time to recovery to <15 min
+  [████████████████░░░░] 18min/15min (83%)
+
+#### Scale infrastructure for 10x growth
+*Engineering / Platform*
+
+- Support 1M concurrent users
+  [██████░░░░░░░░░░░░░░] 300k/1M (30%)
+- Reduce infrastructure cost per user by 40%
+  [████████░░░░░░░░░░░░] 25%/40% (63%)
+```
+
+### Props
+
+| Prop | Type | Description |
+|:-----|:-----|:------------|
+| `department` | string | Filter by department |
+| `quarter` | string | Filter by quarter (e.g., `"Q1"`) |
+| `team` | string | Filter by team |
+
+### Examples
+
+**Engineering Q1 OKRs:**
+
+```mdx
+<OKRs department="engineering" quarter="Q1" />
+```
+
+**Platform team only:**
+
+```mdx
+<OKRs team="platform" />
+```
+
+---
+
+## OKR Data Format
+
+OKRs are loaded from `okrs.json` or a configured provider:
+
+```json
+[
+  {
+    "objective": "Improve platform reliability",
+    "department": "engineering",
+    "quarter": "Q1",
+    "keyResults": [
+      {
+        "description": "Reduce P0 incidents by 50%",
+        "target": 24,
+        "current": 12,
+        "unit": " incidents"
+      },
+      {
+        "description": "Achieve 99.9% uptime",
+        "target": 99.9,
+        "current": 99.85,
+        "unit": "%"
+      }
+    ]
+  }
+]
+```
+
+---
+
+## Configuration
+
+### Local File
+
+Place `okrs.json` in your project:
+
+```
+project/
+├── AGENTS.mdx
+├── okrs.json
+└── .claude/
+    └── agents.json
+```
+
+### OKR Providers
+
+Configure an OKR data source:
+
+```json
+{
+  "providers": {
+    "okrs": {
+      "source": "notion",
+      "database": "abc123..."
+    }
+  }
+}
+```
+
+Supported sources:
+- `local` - Load from `okrs.json`
+- `notion` - Notion database
+- `airtable` - Airtable base
+- `clickhouse` - ClickHouse database
+
+---
+
+## Custom OKR Source
+
+```typescript
+import { registerProvider } from 'agents.mdx'
+
+registerProvider({
+  name: 'my-okr-system',
+
+  async getOKRs(filter) {
+    const response = await fetch(`${OKR_API}/objectives`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
+
+    return transformToOKRFormat(await response.json())
+  }
+})
+```
+
+---
+
+## Use Cases
+
+### Team Context
+
+```mdx
+# Engineering Context
+
+## Current Objectives
+
+<OKRs department="engineering" quarter="Q1" />
+
+## Active Work
+
+<Issues.Ready />
+```
+
+### Executive Summary
+
+```mdx
+# Q1 Progress
+
+<OKRs quarter="Q1" />
+
+<Stats detailed />
+```
+
+---
+
+## Progress Bar
+
+Progress is rendered as a text-based bar:
+
+```
+[████████████░░░░░░░░] 60%
+```
+
+- `█` = Filled (progress)
+- `░` = Empty (remaining)
+- 20 characters wide by default
+
+---
+
+## Next Steps
+
+- [Stats Component](/docs/components#stats) - Project statistics
+- [Custom Components](/docs/custom-components) - Build your own

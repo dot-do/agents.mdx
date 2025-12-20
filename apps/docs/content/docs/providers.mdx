@@ -1,0 +1,157 @@
+---
+title: Providers
+description: Configure data source providers for components
+---
+
+# Providers
+
+Providers supply data to components. agents.mdx is provider-agnostic—the same `<Issues />` component works with beads, GitHub Issues, or your custom provider.
+
+## How Providers Work
+
+```
+AGENTS.mdx → agents.mdx compiler → Provider → Live Data → CLAUDE.md
+```
+
+Providers implement a standard interface:
+
+```typescript
+interface Provider {
+  name: string
+
+  // Issues
+  getIssue(id: string): Promise<Issue>
+  listIssues(filter: IssueFilter): Promise<Issue[]>
+  getReadyIssues(filter: ReadyFilter): Promise<Issue[]>
+  getBlockedIssues(): Promise<Issue[]>
+
+  // Epics
+  getEpic(id: string): Promise<Epic>
+  listEpics(filter: EpicFilter): Promise<Epic[]>
+
+  // Stats
+  getStats(): Promise<Stats>
+}
+```
+
+## Available Providers
+
+### beads
+
+Git-native issue tracking. Issues stored in `.beads/` directory.
+
+```bash
+npm install beads-workflows
+```
+
+```json
+{
+  "provider": "beads"
+}
+```
+
+Auto-detected when `.beads/` directory exists.
+
+[beads Provider Documentation →](/docs/provider-beads)
+
+### GitHub Issues
+
+GitHub Issues and Projects integration.
+
+```bash
+npm install @agents.mdx/github
+```
+
+```json
+{
+  "provider": "github",
+  "github": {
+    "owner": "your-org",
+    "repo": "your-repo"
+  }
+}
+```
+
+Requires GitHub App or Personal Access Token.
+
+[GitHub Provider Documentation →](/docs/provider-github)
+
+### Custom Providers
+
+Create your own provider for Jira, Linear, Notion, or any system.
+
+```typescript
+import { registerProvider } from 'agents.mdx'
+
+registerProvider({
+  name: 'jira',
+
+  async getIssue(id) {
+    const response = await fetch(`${JIRA_URL}/issue/${id}`)
+    return transformJiraIssue(await response.json())
+  },
+
+  async listIssues(filter) {
+    // ...
+  }
+})
+```
+
+[Custom Provider Guide →](/docs/custom-components#custom-providers)
+
+## Configuration
+
+### Auto-Detection
+
+By default, agents.mdx auto-detects providers:
+
+1. Check for `.beads/` directory → use beads
+2. Check for `.github/` with token → use GitHub
+3. Fall back to local-only mode
+
+### Explicit Configuration
+
+Create `.claude/agents.json`:
+
+```json
+{
+  "provider": "beads",
+  "agents": ["./AGENTS.mdx"],
+  "output": "./CLAUDE.md"
+}
+```
+
+### Multiple Providers
+
+Use different providers for different component types:
+
+```json
+{
+  "providers": {
+    "issues": "github",
+    "okrs": "notion",
+    "git": "local"
+  }
+}
+```
+
+### Environment Variables
+
+Providers can read from environment:
+
+```json
+{
+  "provider": "github",
+  "github": {
+    "owner": "${GITHUB_OWNER}",
+    "repo": "${GITHUB_REPO}",
+    "token": "${GITHUB_TOKEN}"
+  }
+}
+```
+
+## Next Steps
+
+- [beads Provider](/docs/provider-beads) - Git-native issue tracking
+- [GitHub Provider](/docs/provider-github) - GitHub Issues integration
+- [Custom Components](/docs/custom-components) - Build your own

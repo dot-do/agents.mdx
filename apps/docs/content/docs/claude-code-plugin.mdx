@@ -1,0 +1,170 @@
+---
+title: Claude Code Plugin
+description: Automatic context hydration for Claude Code
+---
+
+# Claude Code Plugin
+
+The agents.mdx Claude Code plugin automatically hydrates AGENTS.mdx at session start.
+
+## Installation
+
+```bash
+claude /plugin install agents.mdx
+```
+
+Or add the marketplace first:
+
+```bash
+claude /plugin marketplace add dot-do/agents.mdx-marketplace
+claude /plugin install agents.mdx
+```
+
+## What It Does
+
+The plugin adds a `SessionStart` hook that:
+
+1. **Detects** `AGENTS.mdx` files in your project
+2. **Compiles** them with live data from configured providers
+3. **Writes** `CLAUDE.md` for agent context
+4. **Injects** additional context into the session
+
+## How It Works
+
+```
+Session Start
+    ↓
+SessionStart hook triggers
+    ↓
+agents-mdx hydrate --quiet
+    ↓
+AGENTS.mdx + Provider Data → CLAUDE.md
+    ↓
+Context injected into conversation
+```
+
+## Configuration
+
+Create `.claude/agents.json` to configure the plugin:
+
+```json
+{
+  "agents": ["./AGENTS.mdx"],
+  "output": ".claude/CLAUDE.md",
+  "provider": "beads"
+}
+```
+
+### Multiple Agent Files
+
+```json
+{
+  "agents": [
+    "./AGENTS.mdx",
+    "./agents/security.mdx",
+    "./agents/backend.mdx"
+  ]
+}
+```
+
+### Conditional Agents
+
+Use glob patterns:
+
+```json
+{
+  "agents": ["./agents/*.mdx"]
+}
+```
+
+## Manual Hydration
+
+Run hydration manually with the slash command:
+
+```
+/agents.mdx:hydrate
+```
+
+## Viewing Status
+
+Check plugin status:
+
+```
+/agents.mdx:status
+```
+
+## Hooks Reference
+
+The plugin registers these hooks:
+
+### SessionStart
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx agents-mdx hydrate --quiet",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+The hook runs `agents-mdx hydrate --quiet` which:
+- Compiles AGENTS.mdx with live data
+- Writes CLAUDE.md to disk
+- Outputs content to stdout for context injection
+
+## Troubleshooting
+
+### Plugin Not Running
+
+Check if the plugin is installed:
+
+```bash
+claude /plugin list
+```
+
+### Hydration Failing
+
+Run manually to see errors:
+
+```bash
+npx agents-mdx hydrate
+```
+
+### Timeout Issues
+
+Increase timeout in `.claude/settings.json`:
+
+```json
+{
+  "plugins": {
+    "agents.mdx": {
+      "timeout": 60
+    }
+  }
+}
+```
+
+## Without the Plugin
+
+You can use agents.mdx without the plugin:
+
+1. Run `npx agents-mdx compile` manually
+2. Add to your shell's startup (`.bashrc`, `.zshrc`)
+3. Use a pre-commit hook
+4. Run in CI/CD
+
+## Next Steps
+
+- [Configuration](/docs/configuration) - Full configuration options
+- [CLI Reference](/docs/cli) - Command line usage

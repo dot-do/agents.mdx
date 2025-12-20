@@ -1,0 +1,181 @@
+---
+title: CLI Reference
+description: Command line interface for agents.mdx
+---
+
+# CLI Reference
+
+The `agents-mdx` CLI compiles AGENTS.mdx templates to CLAUDE.md.
+
+## Installation
+
+```bash
+npm install -g agents.mdx
+```
+
+Or use via npx:
+
+```bash
+npx agents-mdx <command>
+```
+
+## Commands
+
+### `compile`
+
+Compile AGENTS.mdx to CLAUDE.md.
+
+```bash
+agents-mdx compile [file] [options]
+```
+
+**Arguments:**
+
+| Argument | Description |
+|:---------|:------------|
+| `file` | Input file (default: auto-detect `AGENTS.mdx`) |
+
+**Options:**
+
+| Option | Description |
+|:-------|:------------|
+| `-o, --output <file>` | Output file (default: `CLAUDE.md`) |
+| `-w, --watch` | Watch for changes |
+| `-c, --config <file>` | Config file path |
+| `-q, --quiet` | Quiet mode (output content only) |
+
+**Examples:**
+
+```bash
+# Compile default AGENTS.mdx
+agents-mdx compile
+
+# Compile specific file
+agents-mdx compile ./agents/engineering.mdx
+
+# Output to custom location
+agents-mdx compile -o .claude/CLAUDE.md
+
+# Watch mode
+agents-mdx compile --watch
+```
+
+### `hydrate`
+
+Alias for `compile`. Used by Claude Code plugin.
+
+```bash
+agents-mdx hydrate [options]
+```
+
+With `--quiet`, outputs content to stdout for Claude Code hook consumption.
+
+### `init`
+
+Create a starter AGENTS.mdx template.
+
+```bash
+agents-mdx init [options]
+```
+
+**Options:**
+
+| Option | Description |
+|:-------|:------------|
+| `--template <name>` | Template: `minimal`, `full`, `enterprise` |
+
+**Examples:**
+
+```bash
+# Create minimal template
+agents-mdx init
+
+# Create full template with all components
+agents-mdx init --template full
+```
+
+### `status`
+
+Show configuration and hydration status.
+
+```bash
+agents-mdx status
+```
+
+**Output:**
+
+```
+agents.mdx status
+
+AGENTS.mdx: ./AGENTS.mdx
+CLAUDE.md: exists
+Config: .claude/agents.json
+Provider: beads (auto-detected)
+Last hydration: 2 minutes ago
+```
+
+### `validate`
+
+Validate AGENTS.mdx syntax without compiling.
+
+```bash
+agents-mdx validate [file]
+```
+
+**Output:**
+
+```
+Validating AGENTS.mdx...
+✓ Found 4 component(s)
+  - Issues.Ready
+  - GitLog
+  - GitStatus
+  - Stats
+✓ Valid
+```
+
+## Global Options
+
+| Option | Description |
+|:-------|:------------|
+| `-h, --help` | Show help |
+| `-v, --version` | Show version |
+
+## Exit Codes
+
+| Code | Description |
+|:-----|:------------|
+| `0` | Success |
+| `1` | Error (compilation failed, file not found, etc.) |
+
+## Environment Variables
+
+| Variable | Description |
+|:---------|:------------|
+| `AGENTS_MDX_CONFIG` | Config file path |
+| `AGENTS_MDX_PROVIDER` | Override provider |
+| `GITHUB_TOKEN` | GitHub provider token |
+
+## Programmatic Usage
+
+```typescript
+import { compile, compileString } from 'agents.mdx'
+
+// Compile from file
+const result = await compile('AGENTS.mdx', {
+  output: 'CLAUDE.md'
+})
+
+// Compile from string
+const result = await compileString(mdxContent, {
+  data: { project: { name: 'acme' } }
+})
+
+console.log(result.content)
+console.log(result.components) // ['Issues.Ready', 'GitLog']
+```
+
+## Next Steps
+
+- [Configuration](/docs/configuration) - Configure agents.mdx
+- [Claude Code Plugin](/docs/claude-code-plugin) - Automatic hydration

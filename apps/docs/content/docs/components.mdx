@@ -1,0 +1,252 @@
+---
+title: Components
+description: Available components for context hydration
+---
+
+# Components
+
+agents.mdx provides components that render live data as markdown. Components are provider-agnostic—they work with beads, GitHub Issues, or custom providers.
+
+## Issue Tracking
+
+### `<Issue />`
+
+Render a single issue with full details.
+
+```mdx
+<Issue id="proj-123" />
+```
+
+**Output:**
+
+```markdown
+### Implement user authentication
+
+**ID:** `proj-123` · **Status:** open · **Priority:** P1 · **Type:** feature
+
+Add OAuth2 login flow with Google and GitHub providers.
+
+**Assignee:** @alice
+**Depends on:** `proj-100`, `proj-101`
+```
+
+**Props:**
+
+| Prop | Type | Required | Description |
+|:-----|:-----|:---------|:------------|
+| `id` | string | Yes | Issue ID |
+
+### `<Issues />`
+
+List issues with filters.
+
+```mdx
+<Issues status="open" limit={10} />
+```
+
+**Props:**
+
+| Prop | Type | Default | Description |
+|:-----|:-----|:--------|:------------|
+| `status` | `open` \| `in_progress` \| `closed` \| `all` | `open` | Filter by status |
+| `type` | `task` \| `bug` \| `feature` \| `epic` | - | Filter by type |
+| `priority` | string | - | Filter by priority (e.g., `"P0,P1"`) |
+| `assignee` | string | - | Filter by assignee |
+| `limit` | number | 20 | Maximum issues |
+
+### `<Issues.Ready />`
+
+Show issues ready to work (no blockers).
+
+```mdx
+<Issues.Ready limit={5} priority="P0,P1" />
+```
+
+**Props:**
+
+| Prop | Type | Default | Description |
+|:-----|:-----|:--------|:------------|
+| `limit` | number | 10 | Maximum issues |
+| `priority` | string | - | Filter by priority |
+| `assignee` | string | - | Filter by assignee |
+
+### `<Issues.Blocked />`
+
+Show blocked issues with their blockers.
+
+```mdx
+<Issues.Blocked />
+```
+
+**Props:**
+
+| Prop | Type | Default | Description |
+|:-----|:-----|:--------|:------------|
+| `limit` | number | 10 | Maximum issues |
+
+## Epics
+
+### `<Epic />`
+
+Render a single epic with progress and children.
+
+```mdx
+<Epic id="proj-100" />
+```
+
+**Output:**
+
+```markdown
+### User Authentication Epic
+
+**ID:** `proj-100` · **Status:** open · **Priority:** P0
+
+**Progress:** [████████░░░░░░░░░░░░] 8/20 (40%)
+
+| Status | ID | Priority | Title |
+|:-------|:---|:---------|:------|
+| ✓ | `proj-101` | P1 | Database schema |
+| → | `proj-102` | P1 | OAuth flow |
+| ○ | `proj-103` | P2 | Session management |
+```
+
+**Props:**
+
+| Prop | Type | Default | Description |
+|:-----|:-----|:--------|:------------|
+| `id` | string | Yes | Epic ID |
+| `showChildren` | boolean | true | Show child issues table |
+
+### `<Epics />`
+
+List all epics with progress.
+
+```mdx
+<Epics status="open" />
+```
+
+**Props:**
+
+| Prop | Type | Default | Description |
+|:-----|:-----|:--------|:------------|
+| `status` | `open` \| `closed` \| `all` | `open` | Filter by status |
+| `limit` | number | 20 | Maximum epics |
+
+## Git
+
+### `<GitLog />`
+
+Recent git commits.
+
+```mdx
+<GitLog limit={5} since="1 week ago" />
+```
+
+**Props:**
+
+| Prop | Type | Default | Description |
+|:-----|:-----|:--------|:------------|
+| `limit` | number | 10 | Number of commits |
+| `since` | string | - | Git date filter |
+| `author` | string | - | Filter by author |
+
+### `<GitStatus />`
+
+Current branch and working tree status.
+
+```mdx
+<GitStatus />
+```
+
+### `<GitBranch />`
+
+Current branch name (inline).
+
+```mdx
+You are on branch <GitBranch />.
+```
+
+### `<GitDiff />`
+
+Show diff statistics.
+
+```mdx
+<GitDiff staged />
+```
+
+**Props:**
+
+| Prop | Type | Default | Description |
+|:-----|:-----|:--------|:------------|
+| `staged` | boolean | false | Show staged changes only |
+
+## Metrics
+
+### `<Stats />`
+
+Project statistics summary.
+
+```mdx
+<Stats detailed />
+```
+
+**Output:**
+
+```markdown
+### Project Stats
+
+**15 open** · 3 in progress · 42 closed · 60 total
+
+**Ready:** 12 · **Blocked:** 3
+
+**By Priority:**
+P0: 2 · P1: 5 · P2: 8
+
+**By Type:**
+Tasks: 10 · Bugs: 3 · Features: 2
+```
+
+**Props:**
+
+| Prop | Type | Default | Description |
+|:-----|:-----|:--------|:------------|
+| `detailed` | boolean | false | Show priority/type breakdown |
+
+### `<OKRs />`
+
+Objectives and Key Results.
+
+```mdx
+<OKRs department="engineering" quarter="Q1" />
+```
+
+**Props:**
+
+| Prop | Type | Description |
+|:-----|:-----|:------------|
+| `department` | string | Filter by department |
+| `quarter` | string | Filter by quarter |
+| `team` | string | Filter by team |
+
+## Utility
+
+### `<Timestamp />`
+
+Current date/time (ISO format).
+
+```mdx
+Last updated: <Timestamp />
+```
+
+### `<Env />`
+
+Environment variable (blocks sensitive values).
+
+```mdx
+Environment: <Env name="NODE_ENV" default="development" />
+```
+
+## Next Steps
+
+- [Custom Components](/docs/custom-components) - Create your own components
+- [Providers](/docs/providers) - Configure data sources
