@@ -5,29 +5,34 @@ description: Dynamic agent context hydration for AI assistants
 
 # agents.mdx
 
-Write `AGENTS.mdx` templates with live data components, compile to `CLAUDE.md` for AI agent consumption.
+Write `AGENTS.mdx` with live data components, compile to `AGENTS.md`, `CLAUDE.md`, and `.cursorrules`.
 
-## Why agents.mdx?
+## Install
 
-AI agents work better with context. But context gets stale:
+```bash
+npm install agents.mdx
+```
 
-- OKRs change weekly
-- Project status shifts daily
-- Issues get created and closed
-- Metrics update continuously
+## Usage
 
-**agents.mdx** solves this by treating agent context as a compilation step. Write your context once as MDX with data components, hydrate with live data at session start.
+```bash
+npx agents.mdx
+```
 
-## How It Works
+That's it. This will:
+1. Create `AGENTS.mdx` if it doesn't exist
+2. Compile to `AGENTS.md`, `CLAUDE.md`, and `.cursorrules`
+
+## Example
 
 ```mdx
 ---
-name: Engineering Agent
+name: My Project
 ---
 
 # Context
 
-You are working on the {project.name} project.
+You are working on {name}.
 
 ## Current Work
 
@@ -38,60 +43,41 @@ You are working on the {project.name} project.
 <GitLog limit={5} />
 ```
 
-This compiles to a static `CLAUDE.md` with live data:
+Compiles to:
 
 ```markdown
 # Context
 
-You are working on the acme-api project.
+You are working on My Project.
 
 ## Current Work
 
-| ID | Priority | Type | Title | Updated |
-|:---|:---------|:-----|:------|:--------|
-| `proj-123` | P1 | task | Implement auth | 2d ago |
-| `proj-124` | P2 | bug | Fix login flow | 1d ago |
+| ID | Priority | Title | Updated |
+|:---|:---------|:------|:--------|
+| `proj-123` | P1 | Implement auth | 2d ago |
 
 ## Recent Changes
 
 - a1b2c3d Add user authentication (2 hours ago)
-- d4e5f6g Fix database connection (yesterday)
 ```
 
-## Quick Start
+## Output Formats
 
-```bash
-npm install agents.mdx
+By default, outputs all formats:
+- `AGENTS.md` - Universal standard (GitHub Copilot, Jules, Codex, etc.)
+- `CLAUDE.md` - Claude Code
+- `.cursorrules` - Cursor
+
+To output only specific formats:
+
+```mdx
+---
+format: claude
+---
 ```
-
-Create an `AGENTS.mdx` file:
-
-```bash
-npx agents.mdx init
-```
-
-Compile to `CLAUDE.md`:
-
-```bash
-npx agents.mdx compile
-```
-
-## Claude Code Plugin
-
-Install the Claude Code plugin for automatic hydration at session start:
-
-```bash
-claude /plugin install agents.mdx
-```
-
-The plugin adds a `SessionStart` hook that automatically:
-1. Detects `AGENTS.mdx` files in your project
-2. Compiles them with live data
-3. Outputs `CLAUDE.md` for agent context
 
 ## Next Steps
 
-- [Components](/docs/components) - Available components for context hydration
-- [Providers](/docs/providers) - Data source providers (beads, GitHub Issues, etc.)
-- [CLI Reference](/docs/cli) - Command line interface
-- [Configuration](/docs/configuration) - Configuration options
+- [Quick Start](/docs/quick-start) - Get started in 2 minutes
+- [Components](/docs/components) - Available components
+- [Providers](/docs/providers) - Data sources (beads, GitHub)
