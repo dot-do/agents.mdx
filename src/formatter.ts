@@ -142,12 +142,15 @@ function formatCursorMdc(
   return lines.join('\n')
 }
 
+/** Default formats when none specified */
+export const DEFAULT_FORMATS: OutputFormat[] = ['agents', 'claude', 'cursorrules']
+
 /**
  * Parse format string into array of formats
  */
 export function parseFormats(formatStr: string | OutputFormat | OutputFormat[] | undefined): OutputFormat[] {
   if (!formatStr) {
-    return ['claude'] // Default to CLAUDE.md
+    return DEFAULT_FORMATS // Default to all formats
   }
 
   if (Array.isArray(formatStr)) {

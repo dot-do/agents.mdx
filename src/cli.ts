@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 /**
  * agents.mdx CLI
+ *
+ * Simple usage: npx agents.mdx
+ * - Auto-creates AGENTS.mdx if missing
+ * - Compiles to AGENTS.md, CLAUDE.md, and .cursorrules by default
  */
 
 import { parseArgs } from 'node:util'
 import { existsSync } from 'node:fs'
 import { compile } from './compiler.js'
-import { detectFormat, isValidFormat } from './formatter.js'
+import { isValidFormat } from './formatter.js'
 
 // Import built-in components
 import './components/index.js'
@@ -17,14 +21,13 @@ const { values, positionals } = parseArgs({
     output: { type: 'string', short: 'o' },
     format: { type: 'string', short: 'f' },
     watch: { type: 'boolean', short: 'w' },
-    config: { type: 'string', short: 'c' },
     quiet: { type: 'boolean', short: 'q' },
     help: { type: 'boolean', short: 'h' },
     version: { type: 'boolean', short: 'v' },
   },
 })
 
-const [command = 'hydrate', ...args] = positionals
+const [command, ...args] = positionals
 
 async function main() {
   if (values.version) {
@@ -37,6 +40,13 @@ async function main() {
     return
   }
 
+  // Default: just run compile (with auto-init)
+  if (!command) {
+    await runCompile()
+    return
+  }
+
+  // Handle explicit commands
   switch (command) {
     case 'compile':
     case 'hydrate':
@@ -52,24 +62,31 @@ async function main() {
       await runValidate(args[0])
       break
     default:
-      console.error(`Unknown command: ${command}`)
-      printHelp()
-      process.exit(1)
+      // Treat as file path
+      if (command.endsWith('.mdx')) {
+        await runCompile(command)
+      } else {
+        console.error(`Unknown command: ${command}`)
+        printHelp()
+        process.exit(1)
+      }
   }
 }
 
 async function runCompile(input?: string) {
-  const inputPath = input ?? findAgentsFile()
+  let inputPath = input ?? findAgentsFile()
 
+  // Auto-init if no AGENTS.mdx exists
   if (!inputPath) {
     if (!values.quiet) {
-      console.error('No AGENTS.mdx found. Create one or specify path.')
+      console.log('No AGENTS.mdx found, creating one...')
     }
-    process.exit(1)
+    await runInit()
+    inputPath = './AGENTS.mdx'
   }
 
-  // Validate format if provided
-  let format: string | undefined = values.format
+  // Validate format if provided via CLI (frontmatter format handled in compiler)
+  const format: string | undefined = values.format
   if (format) {
     const formats = format.split(',').map(f => f.trim())
     for (const f of formats) {
@@ -79,16 +96,10 @@ async function runCompile(input?: string) {
         process.exit(1)
       }
     }
-  } else if (!values.output) {
-    // Auto-detect format if no format or output specified
-    format = detectFormat()
   }
 
   if (!values.quiet) {
     console.log(`Compiling ${inputPath}...`)
-    if (format) {
-      console.log(`Format: ${format}`)
-    }
   }
 
   try {
@@ -98,11 +109,11 @@ async function runCompile(input?: string) {
     })
 
     if (!values.quiet) {
-      // Report all outputs for multi-format
+      // Report all outputs
       if (result.outputs.length > 1) {
         console.log(`✓ Generated ${result.outputs.length} files:`)
         for (const out of result.outputs) {
-          console.log(`  - ${out.path} (${out.format})`)
+          console.log(`  ${out.path}`)
         }
       } else {
         console.log(`✓ Generated ${result.output}`)
@@ -228,38 +239,33 @@ function printHelp() {
 agents.mdx - Dynamic agent context hydration
 
 Usage:
-  agents.mdx <command> [options]
-
-Commands:
-  compile [file]   Compile AGENTS.mdx to output format(s)
-  hydrate [file]   Alias for compile
-  init             Create AGENTS.mdx template
-  status           Show configuration status
-  validate [file]  Validate AGENTS.mdx syntax
+  npx agents.mdx              # Compile AGENTS.mdx → AGENTS.md, CLAUDE.md, .cursorrules
+  npx agents.mdx [file.mdx]   # Compile specific file
 
 Options:
   -f, --format <fmt>   Output format(s): agents, claude, cursorrules, cursor-mdc
-                       Can be comma-separated for multiple outputs
-  -o, --output <file>  Output file (overrides format default path)
-  -w, --watch          Watch for changes
-  -c, --config <file>  Config file path
-  -q, --quiet          Quiet mode (output content only)
+  -o, --output <file>  Single output file (use with single format)
+  -q, --quiet          Quiet mode (for hooks)
   -h, --help           Show help
   -v, --version        Show version
 
-Formats:
-  agents       AGENTS.md (universal standard, 25+ AI tools)
-  claude       CLAUDE.md (Claude Code native)
-  cursorrules  .cursorrules (Cursor legacy)
-  cursor-mdc   .cursor/rules/*.mdc (Cursor current)
+By default, outputs all formats. To output only specific formats,
+add to your AGENTS.mdx frontmatter:
+
+  ---
+  format: claude
+  ---
+
+Or use comma-separated:
+
+  ---
+  format: agents, claude
+  ---
 
 Examples:
-  agents.mdx compile                          # Auto-detect format
-  agents.mdx compile -f agents                # Output AGENTS.md
-  agents.mdx compile -f claude,agents         # Output both formats
-  agents.mdx compile -f cursor-mdc            # Output Cursor MDC
-  agents.mdx compile AGENTS.mdx -o out.md     # Custom output path
-  agents.mdx init
+  npx agents.mdx                    # Compile to all formats
+  npx agents.mdx -f claude          # Only CLAUDE.md
+  npx agents.mdx my-agent.mdx       # Compile specific file
 `)
 }
 

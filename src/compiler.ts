@@ -63,8 +63,9 @@ export async function compileString(
   // Combine frontmatter data interpolation with hydrated content
   const interpolated = interpolateData(hydrated, data)
 
-  // Determine formats to output
-  const formats = parseFormats(options.format)
+  // Determine formats: options > frontmatter > default (all)
+  const formatSource = options.format ?? frontmatter.format as string | undefined
+  const formats = parseFormats(formatSource)
   const outputs: { format: OutputFormat; path: string; content: string }[] = []
 
   // Generate output for each format
