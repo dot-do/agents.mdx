@@ -2,9 +2,26 @@
  * Type definitions for agents.mdx
  */
 
+/** Supported output formats */
+export type OutputFormat = 'agents' | 'claude' | 'cursorrules' | 'cursor-mdc'
+
+/** Format configuration for multi-format output */
+export interface FormatConfig {
+  /** AGENTS.md output path */
+  agents?: string
+  /** CLAUDE.md output path */
+  claude?: string
+  /** .cursorrules output path */
+  cursorrules?: string
+  /** .cursor/rules/*.mdc output path */
+  'cursor-mdc'?: string
+}
+
 export interface CompileOptions {
   /** Output file path */
   output?: string
+  /** Output format(s) - can be single or comma-separated */
+  format?: OutputFormat | OutputFormat[] | string
   /** Data to inject into compilation */
   data?: Record<string, unknown>
   /** Config file path */
@@ -16,8 +33,10 @@ export interface CompileOptions {
 export interface Config {
   /** AGENTS.mdx files to compile */
   agents?: string[]
-  /** Output path for CLAUDE.md */
+  /** Output path for CLAUDE.md (legacy, use formats instead) */
   output?: string
+  /** Output formats configuration */
+  formats?: FormatConfig
   /** Data source configurations */
   data?: {
     okrs?: DataSourceConfig

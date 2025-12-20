@@ -57,7 +57,7 @@ registerComponent(
  */
 registerComponent(
   'BeadsBlocked',
-  async (props: ComponentProps) => {
+  async (_props: ComponentProps) => {
     if (!hasBeads()) {
       return ''
     }

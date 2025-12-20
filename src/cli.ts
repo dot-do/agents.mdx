@@ -5,9 +5,8 @@
 
 import { parseArgs } from 'node:util'
 import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { compile } from './compiler.js'
-import { configure } from './config.js'
+import { detectFormat, isValidFormat } from './formatter.js'
 
 // Import built-in components
 import './components/index.js'
@@ -16,6 +15,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     output: { type: 'string', short: 'o' },
+    format: { type: 'string', short: 'f' },
     watch: { type: 'boolean', short: 'w' },
     config: { type: 'string', short: 'c' },
     quiet: { type: 'boolean', short: 'q' },
@@ -68,17 +68,46 @@ async function runCompile(input?: string) {
     process.exit(1)
   }
 
+  // Validate format if provided
+  let format: string | undefined = values.format
+  if (format) {
+    const formats = format.split(',').map(f => f.trim())
+    for (const f of formats) {
+      if (!isValidFormat(f)) {
+        console.error(`Invalid format: ${f}`)
+        console.error('Valid formats: agents, claude, cursorrules, cursor-mdc')
+        process.exit(1)
+      }
+    }
+  } else if (!values.output) {
+    // Auto-detect format if no format or output specified
+    format = detectFormat()
+  }
+
   if (!values.quiet) {
     console.log(`Compiling ${inputPath}...`)
+    if (format) {
+      console.log(`Format: ${format}`)
+    }
   }
 
   try {
     const result = await compile(inputPath, {
       output: values.output,
+      format,
     })
 
     if (!values.quiet) {
-      console.log(`✓ Generated ${result.output}`)
+      // Report all outputs for multi-format
+      if (result.outputs.length > 1) {
+        console.log(`✓ Generated ${result.outputs.length} files:`)
+        for (const out of result.outputs) {
+          console.log(`  - ${out.path} (${out.format})`)
+        }
+      } else {
+        console.log(`✓ Generated ${result.output}`)
+      }
+
       if (result.components.length > 0) {
         console.log(`  Components: ${result.components.join(', ')}`)
       }
@@ -202,25 +231,35 @@ Usage:
   agents-mdx <command> [options]
 
 Commands:
-  compile [file]   Compile AGENTS.mdx to CLAUDE.md
+  compile [file]   Compile AGENTS.mdx to output format(s)
   hydrate [file]   Alias for compile
   init             Create AGENTS.mdx template
   status           Show configuration status
   validate [file]  Validate AGENTS.mdx syntax
 
 Options:
-  -o, --output <file>  Output file (default: CLAUDE.md)
+  -f, --format <fmt>   Output format(s): agents, claude, cursorrules, cursor-mdc
+                       Can be comma-separated for multiple outputs
+  -o, --output <file>  Output file (overrides format default path)
   -w, --watch          Watch for changes
   -c, --config <file>  Config file path
   -q, --quiet          Quiet mode (output content only)
   -h, --help           Show help
   -v, --version        Show version
 
+Formats:
+  agents       AGENTS.md (universal standard, 25+ AI tools)
+  claude       CLAUDE.md (Claude Code native)
+  cursorrules  .cursorrules (Cursor legacy)
+  cursor-mdc   .cursor/rules/*.mdc (Cursor current)
+
 Examples:
-  agents-mdx compile
-  agents-mdx compile AGENTS.mdx -o .claude/CLAUDE.md
+  agents-mdx compile                          # Auto-detect format
+  agents-mdx compile -f agents                # Output AGENTS.md
+  agents-mdx compile -f claude,agents         # Output both formats
+  agents-mdx compile -f cursor-mdc            # Output Cursor MDC
+  agents-mdx compile AGENTS.mdx -o out.md     # Custom output path
   agents-mdx init
-  agents-mdx validate
 `)
 }
 

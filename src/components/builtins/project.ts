@@ -92,7 +92,7 @@ registerComponent(
       return '[REDACTED]'
     }
 
-    return process.env[name] ?? props.default ?? ''
+    return process.env[name] ?? String(props.default ?? '')
   },
   'Output environment variable value (blocks sensitive vars)'
 )
