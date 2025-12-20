@@ -33,7 +33,7 @@ Create `.claude/agents.json`:
 
 Install the agents.mdx GitHub App for automatic authentication:
 
-1. Visit [github.com/apps/agents-mdx](https://github.com/apps/agents-mdx)
+1. Visit [github.com/apps/agents.mdx](https://github.com/apps/agents.mdx)
 2. Install on your repository
 3. The provider auto-detects the installation
 
@@ -162,7 +162,7 @@ In GitHub Actions:
 - name: Generate CLAUDE.md
   env:
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  run: npx agents-mdx compile
+  run: npx agents.mdx compile
 ```
 
 ## Next Steps

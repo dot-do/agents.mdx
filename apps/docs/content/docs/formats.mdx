@@ -28,7 +28,7 @@ agents.mdx compiles to multiple output formats for different AI coding assistant
 - And many more
 
 ```bash
-npx agents-mdx compile --format agents
+npx agents.mdx compile --format agents
 ```
 
 Output: `AGENTS.md` in project root.
@@ -38,7 +38,7 @@ Output: `AGENTS.md` in project root.
 Claude Code's native format. Automatically loaded at session start.
 
 ```bash
-npx agents-mdx compile --format claude
+npx agents.mdx compile --format claude
 ```
 
 Output: `CLAUDE.md` or `.claude/CLAUDE.md`
@@ -70,7 +70,7 @@ format: claude
 Single file in project root:
 
 ```bash
-npx agents-mdx compile --format cursorrules
+npx agents.mdx compile --format cursorrules
 ```
 
 Output: `.cursorrules`
@@ -80,7 +80,7 @@ Output: `.cursorrules`
 Modern multi-file format with metadata:
 
 ```bash
-npx agents-mdx compile --format cursor-mdc
+npx agents.mdx compile --format cursor-mdc
 ```
 
 Output: `.cursor/rules/agents.mdc`
@@ -106,7 +106,7 @@ alwaysApply: true
 Compile to multiple formats simultaneously:
 
 ```bash
-npx agents-mdx compile --format agents,claude,cursor-mdc
+npx agents.mdx compile --format agents,claude,cursor-mdc
 ```
 
 Or configure in `.claude/agents.json`:
@@ -174,13 +174,13 @@ Nearest file takes precedence.
 ### From .cursorrules to AGENTS.md
 
 ```bash
-npx agents-mdx migrate --from cursorrules --to agents
+npx agents.mdx migrate --from cursorrules --to agents
 ```
 
 ### From CLAUDE.md to AGENTS.md
 
 ```bash
-npx agents-mdx migrate --from claude --to agents
+npx agents.mdx migrate --from claude --to agents
 ```
 
 The migrator preserves content while adjusting format-specific syntax.

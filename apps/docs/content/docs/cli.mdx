@@ -5,7 +5,7 @@ description: Command line interface for agents.mdx
 
 # CLI Reference
 
-The `agents-mdx` CLI compiles AGENTS.mdx templates to CLAUDE.md.
+The `agents.mdx` CLI compiles AGENTS.mdx templates to CLAUDE.md.
 
 ## Installation
 
@@ -16,7 +16,7 @@ npm install -g agents.mdx
 Or use via npx:
 
 ```bash
-npx agents-mdx <command>
+npx agents.mdx <command>
 ```
 
 ## Commands
@@ -26,7 +26,7 @@ npx agents-mdx <command>
 Compile AGENTS.mdx to CLAUDE.md.
 
 ```bash
-agents-mdx compile [file] [options]
+agents.mdx compile [file] [options]
 ```
 
 **Arguments:**
@@ -48,16 +48,16 @@ agents-mdx compile [file] [options]
 
 ```bash
 # Compile default AGENTS.mdx
-agents-mdx compile
+agents.mdx compile
 
 # Compile specific file
-agents-mdx compile ./agents/engineering.mdx
+agents.mdx compile ./agents/engineering.mdx
 
 # Output to custom location
-agents-mdx compile -o .claude/CLAUDE.md
+agents.mdx compile -o .claude/CLAUDE.md
 
 # Watch mode
-agents-mdx compile --watch
+agents.mdx compile --watch
 ```
 
 ### `hydrate`
@@ -65,7 +65,7 @@ agents-mdx compile --watch
 Alias for `compile`. Used by Claude Code plugin.
 
 ```bash
-agents-mdx hydrate [options]
+agents.mdx hydrate [options]
 ```
 
 With `--quiet`, outputs content to stdout for Claude Code hook consumption.
@@ -75,7 +75,7 @@ With `--quiet`, outputs content to stdout for Claude Code hook consumption.
 Create a starter AGENTS.mdx template.
 
 ```bash
-agents-mdx init [options]
+agents.mdx init [options]
 ```
 
 **Options:**
@@ -88,10 +88,10 @@ agents-mdx init [options]
 
 ```bash
 # Create minimal template
-agents-mdx init
+agents.mdx init
 
 # Create full template with all components
-agents-mdx init --template full
+agents.mdx init --template full
 ```
 
 ### `status`
@@ -99,7 +99,7 @@ agents-mdx init --template full
 Show configuration and hydration status.
 
 ```bash
-agents-mdx status
+agents.mdx status
 ```
 
 **Output:**
@@ -119,7 +119,7 @@ Last hydration: 2 minutes ago
 Validate AGENTS.mdx syntax without compiling.
 
 ```bash
-agents-mdx validate [file]
+agents.mdx validate [file]
 ```
 
 **Output:**

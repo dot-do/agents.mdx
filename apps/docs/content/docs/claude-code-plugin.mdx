@@ -36,7 +36,7 @@ Session Start
     ↓
 SessionStart hook triggers
     ↓
-agents-mdx hydrate --quiet
+agents.mdx hydrate --quiet
     ↓
 AGENTS.mdx + Provider Data → CLAUDE.md
     ↓
@@ -108,7 +108,7 @@ The plugin registers these hooks:
         "hooks": [
           {
             "type": "command",
-            "command": "npx agents-mdx hydrate --quiet",
+            "command": "npx agents.mdx hydrate --quiet",
             "timeout": 30
           }
         ]
@@ -118,7 +118,7 @@ The plugin registers these hooks:
 }
 ```
 
-The hook runs `agents-mdx hydrate --quiet` which:
+The hook runs `agents.mdx hydrate --quiet` which:
 - Compiles AGENTS.mdx with live data
 - Writes CLAUDE.md to disk
 - Outputs content to stdout for context injection
@@ -138,7 +138,7 @@ claude /plugin list
 Run manually to see errors:
 
 ```bash
-npx agents-mdx hydrate
+npx agents.mdx hydrate
 ```
 
 ### Timeout Issues
@@ -159,7 +159,7 @@ Increase timeout in `.claude/settings.json`:
 
 You can use agents.mdx without the plugin:
 
-1. Run `npx agents-mdx compile` manually
+1. Run `npx agents.mdx compile` manually
 2. Add to your shell's startup (`.bashrc`, `.zshrc`)
 3. Use a pre-commit hook
 4. Run in CI/CD

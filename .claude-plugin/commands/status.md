@@ -11,5 +11,5 @@ Check the current agents.mdx setup:
 4. Validate configuration
 
 ```bash
-npx agents-mdx status
+npx agents.mdx status
 ```

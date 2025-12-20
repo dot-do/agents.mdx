@@ -11,7 +11,7 @@ Run the agents.mdx hydration process manually:
 4. Report what was generated
 
 ```bash
-npx agents-mdx hydrate
+npx agents.mdx hydrate
 ```
 
 After hydration, the updated context is available in CLAUDE.md.

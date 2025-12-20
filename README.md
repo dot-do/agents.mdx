@@ -48,7 +48,7 @@ You are working on the {project.name} project.
 ### 2. Compile to CLAUDE.md
 
 ```bash
-npx agents-mdx compile AGENTS.mdx -o CLAUDE.md
+npx agents.mdx compile AGENTS.mdx -o CLAUDE.md
 ```
 
 Or programmatically:
@@ -68,7 +68,7 @@ const claudeMd = await compile('AGENTS.mdx', {
 Install the Claude Code plugin for automatic hydration at session start:
 
 ```bash
-claude /plugin install agents.mdx@agents-mdx-marketplace
+claude /plugin install agents.mdx@agents.mdx-marketplace
 ```
 
 This adds a `SessionStart` hook that:
@@ -225,7 +225,7 @@ Run hydration manually with the slash command:
 Compile AGENTS.mdx to CLAUDE.md.
 
 ```bash
-agents-mdx compile <input> [options]
+agents.mdx compile <input> [options]
 
 Options:
   -o, --output <file>   Output file (default: CLAUDE.md)
@@ -239,7 +239,7 @@ Options:
 Initialize agents.mdx in a project.
 
 ```bash
-agents-mdx init [options]
+agents.mdx init [options]
 
 Options:
   --template <name>     Template: minimal, full, enterprise
@@ -250,7 +250,7 @@ Options:
 Validate AGENTS.mdx syntax without compiling.
 
 ```bash
-agents-mdx validate <input>
+agents.mdx validate <input>
 ```
 
 ## Custom Components

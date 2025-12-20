@@ -228,7 +228,7 @@ function printHelp() {
 agents.mdx - Dynamic agent context hydration
 
 Usage:
-  agents-mdx <command> [options]
+  agents.mdx <command> [options]
 
 Commands:
   compile [file]   Compile AGENTS.mdx to output format(s)
@@ -254,12 +254,12 @@ Formats:
   cursor-mdc   .cursor/rules/*.mdc (Cursor current)
 
 Examples:
-  agents-mdx compile                          # Auto-detect format
-  agents-mdx compile -f agents                # Output AGENTS.md
-  agents-mdx compile -f claude,agents         # Output both formats
-  agents-mdx compile -f cursor-mdc            # Output Cursor MDC
-  agents-mdx compile AGENTS.mdx -o out.md     # Custom output path
-  agents-mdx init
+  agents.mdx compile                          # Auto-detect format
+  agents.mdx compile -f agents                # Output AGENTS.md
+  agents.mdx compile -f claude,agents         # Output both formats
+  agents.mdx compile -f cursor-mdc            # Output Cursor MDC
+  agents.mdx compile AGENTS.mdx -o out.md     # Custom output path
+  agents.mdx init
 `)
 }
 
