@@ -70,7 +70,13 @@
     "vitest": "^2.0.0"
   },
   "peerDependencies": {
-    "typescript": ">=5.0.0"
+    "typescript": ">=5.0.0",
+    "beads-workflows": ">=0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "beads-workflows": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=20.0.0"
